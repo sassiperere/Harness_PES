@@ -1,0 +1,6 @@
+target/
+.idea/
+*.log
+history.txt
+changes.txt
+new-changes.txt
