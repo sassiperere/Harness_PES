@@ -1,20 +1,14 @@
 name: CI
-
 on:
   push:
     branches: [main]
   pull_request:
-
 permissions:
   contents: read
-
 jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: template
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -22,4 +16,11 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
-      - run: ./mvnw -B verify
+          cache-dependency-path: template/pom.xml.jinja
+      - name: Install Copier
+        run: pipx install copier
+      - name: Generate project from template
+        run: copier copy --vcs-ref=HEAD --defaults . /tmp/generated-app
+      - name: Verify generated project
+        working-directory: /tmp/generated-app
+        run: ./mvnw -B verify

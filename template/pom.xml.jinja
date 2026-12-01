@@ -4,9 +4,9 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
-  <groupId>pt.fcul.demo</groupId>
-  <artifactId>app</artifactId>
-  <version>0.1.0-SNAPSHOT</version>
+  <groupId>{{ group_id }}</groupId>
+  <artifactId>{{ artifact_id }}</artifactId>
+  <version>{{ version }}</version>
 
   <properties>
     <maven.compiler.release>25</maven.compiler.release>
@@ -188,7 +188,7 @@
         <configuration>
           <archive>
             <manifest>
-              <mainClass>pt.fcul.demo.App</mainClass>
+              <mainClass>{{ package_name }}.App</mainClass>
             </manifest>
           </archive>
         </configuration>

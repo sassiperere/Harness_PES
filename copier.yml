@@ -1,0 +1,33 @@
+_subdirectory: template
+_answers_file: .copier-answers.yml
+_exclude:
+  - target
+  - .vscode
+  - "*.log"
+project_name:
+  type: str
+  help: Nome do projeto
+  default: app
+group_id:
+  type: str
+  help: GroupId Maven (ex. pt.fcul.demo)
+  default: pt.fcul.demo
+  validator: "{% if not (group_id | regex_search('^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$')) %}Deve ser um identificador estilo domínio (ex. pt.fcul.demo){% endif %}"
+artifact_id:
+  type: str
+  help: ArtifactId Maven (ex. app)
+  default: "{{ project_name | lower | replace(' ', '-') }}"
+  validator: "{% if not (artifact_id | regex_search('^[a-z][a-z0-9-]*$')) %}Apenas letras minúsculas, dígitos e hífen{% endif %}"
+package_name:
+  type: str
+  help: Pacote Java base
+  default: "{{ group_id }}"
+  validator: "{% if not (package_name | regex_search('^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$')) %}Pacote Java inválido (ex. pt.fcul.demo){% endif %}"
+package_path:
+  type: str
+  default: "{{ package_name.replace('.', '/') }}"
+  when: false
+version:
+  type: str
+  help: Versão inicial do projeto
+  default: 0.1.0
