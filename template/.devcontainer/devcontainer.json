@@ -1,0 +1,9 @@
+{
+  "name": "java-harness",
+  "build": { "dockerfile": "Dockerfile" },
+  "remoteUser": "ubuntu",
+  "customizations": {
+    "vscode": { "extensions": ["vscjava.vscode-java-pack"] }
+  },
+  "postCreateCommand": "java -version && mvn -version"
+}
