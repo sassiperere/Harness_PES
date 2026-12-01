@@ -1,27 +1,35 @@
 package pt.fcul.demo;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.api.io.TempDir;
 
 /** Teste de integração: executa o JAR empacotado, como um utilizador faria. */
 class AppIT {
 
   @Test
-  @Timeout(30)
-  void packagedJarGreetsTheGivenName() throws Exception {
+  void packagedJarGreetsTheGivenName(@TempDir Path dir) throws Exception {
     String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
+    Path output = dir.resolve("stdout.txt");
     Process process =
         new ProcessBuilder(java, "-jar", System.getProperty("app.jar"), "Ana")
+            .redirectOutput(output.toFile())
             .redirectError(ProcessBuilder.Redirect.INHERIT)
             .start();
 
-    String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+    // O @Timeout do JUnit não interrompe uma leitura bloqueada; o limite tem de ser no processo.
+    try {
+      assertTrue(process.waitFor(30, TimeUnit.SECONDS), "o JAR nao terminou em 30 s");
+    } finally {
+      process.destroyForcibly().waitFor();
+    }
 
-    assertEquals(0, process.waitFor());
-    assertEquals("Ola, Ana!", output.strip());
+    assertEquals(0, process.exitValue());
+    assertEquals("Ola, Ana!", Files.readString(output).strip());
   }
 }
