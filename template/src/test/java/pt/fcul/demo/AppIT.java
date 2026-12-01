@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -14,10 +15,12 @@ class AppIT {
 
   @Test
   void packagedJarGreetsTheGivenName(@TempDir Path dir) throws Exception {
-    String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
+    String javaHome = Objects.requireNonNull(System.getProperty("java.home"), "java.home");
+    String jar = Objects.requireNonNull(System.getProperty("app.jar"), "app.jar");
+    String java = Path.of(javaHome, "bin", "java").toString();
     Path output = dir.resolve("stdout.txt");
     Process process =
-        new ProcessBuilder(java, "-jar", System.getProperty("app.jar"), "Ana")
+        new ProcessBuilder(java, "-jar", jar, "Ana")
             .redirectOutput(output.toFile())
             .redirectError(ProcessBuilder.Redirect.INHERIT)
             .start();
