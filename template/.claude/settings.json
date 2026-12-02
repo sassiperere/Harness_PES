@@ -22,6 +22,8 @@
       "Write",
       "Bash(./mvnw *)",
       "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
       "Bash(git branch *)",
       "Bash(java -jar target/*)"
     ]
