@@ -11,13 +11,23 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      - name: Cache Maven repository
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/m2
+          key: ${{ runner.os }}-maven-${{ hashFiles('pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
       - name: Build container image
         run: docker build -t app-ci .devcontainer
       - name: Verify inside container
         run: |
+          mkdir -p "${{ runner.temp }}/m2"
           docker run --rm \
             --user "$(id -u):$(id -g)" \
             -e HOME=/tmp \
+            -e MAVEN_OPTS="-Duser.home=/tmp" \
+            -v "${{ runner.temp }}/m2:/tmp/.m2" \
             -v "$PWD:/work" \
             -w /work \
             app-ci ./mvnw -B verify

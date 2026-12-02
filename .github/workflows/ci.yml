@@ -11,6 +11,13 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+      - name: Cache Maven repository
+        uses: actions/cache@v6
+        with:
+          path: ${{ runner.temp }}/m2
+          key: ${{ runner.os }}-maven-${{ hashFiles('template/pom.xml.jinja') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
       - name: Install Copier
         run: pipx install copier
       - name: Generate project from template
@@ -19,9 +26,12 @@ jobs:
         run: docker build -t harness-ci /tmp/generated-app/.devcontainer
       - name: Verify generated project inside container
         run: |
+          mkdir -p "${{ runner.temp }}/m2"
           docker run --rm \
             --user "$(id -u):$(id -g)" \
             -e HOME=/tmp \
+            -e MAVEN_OPTS="-Duser.home=/tmp" \
+            -v "${{ runner.temp }}/m2:/tmp/.m2" \
             -v /tmp/generated-app:/work \
             -w /work \
             harness-ci ./mvnw -B verify
