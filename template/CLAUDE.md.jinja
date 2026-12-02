@@ -1,0 +1,21 @@
+# {{ project_name }}
+
+Projeto Java 25 com Maven Wrapper (`./mvnw`), análise estática e ambiente isolado no Dev Container.
+
+## Comandos
+
+- Formatar: `./mvnw spotless:apply`
+- Validar tudo (compilação, Error Prone, NullAway, Spotless, SpotBugs, testes e cobertura): `./mvnw -B verify`
+- Validação limpa (recompila tudo e reinicia `jacoco.exec`): `./mvnw -B clean verify`
+- Executar JAR gerado: `java -jar target/{{ artifact_id }}-{{ version }}.jar Ana`
+
+## Regras para o agente
+
+1. **Nunca saltar verificações**: não usar `-DskipTests`, `-Dmaven.test.skip`, `-Dspotless.check.skip`, `-Dspotbugs.skip`, `-Djacoco.skip` ou `-Denforcer.skip`.
+2. **Null-safety (`@NullMarked`)**: o pacote `{{ package_name }}` usa `@NullMarked` em `package-info.java`. Tudo é não-nulo por omissão; usar `org.jspecify.annotations.Nullable` apenas onde `null` for intencional.
+3. **Testes**:
+   - Testes unitários em `src/test/java/` com sufixo `*Test.java` (Surefire + JaCoCo ≥ 70% de linhas).
+   - Testes de integração em `*IT.java` (Failsafe sobre o JAR empacotado, com timeout explícito no processo).
+4. **Git e ficheiros gerados**:
+   - Usar Conventional Commits e uma branch por tarefa; nunca reescrever histórico publicado.
+   - Não editar `.copier-answers.yml` manualmente.
