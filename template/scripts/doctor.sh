@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -u
+cd "$(cd "$(dirname "$0")/.." && pwd)"
 FAIL=0
 ok()   { printf '[OK]    %s\n' "$1"; }
 warn() { printf '[AVISO] %s\n' "$1"; }
