@@ -1,0 +1,12 @@
+---
+name: add-java-feature
+description: Guia para implementar uma nova funcionalidade Java no projeto mantendo null-safety, testes unitários e integração a passar. Usar ao adicionar ou alterar classes em {{ package_name }}.
+---
+
+## Checklist
+
+1. Colocar novas classes em `src/main/java/{{ package_path }}/` (o pacote está anotado com `@NullMarked` em `package-info.java`).
+2. Anotar parâmetros ou retornos opcionais com `org.jspecify.annotations.Nullable`.
+3. Adicionar testes unitários em `src/test/java/{{ package_path }}/*Test.java` mantendo cobertura de linhas ≥ 70%.
+4. Se alterar a entrada CLI (`App.main`), atualizar `*IT.java` mantendo limite explícito de tempo no processo.
+5. Antes de terminar, correr `./mvnw spotless:apply` e `./mvnw -B clean verify`.
