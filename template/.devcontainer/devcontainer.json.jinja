@@ -2,6 +2,9 @@
   "name": "{{ artifact_id }}",
   "build": { "dockerfile": "Dockerfile" },
   "remoteUser": "ubuntu",
+  "runArgs": ["--cap-add=NET_ADMIN"],
+  "postStartCommand": "sudo /usr/local/bin/init-firewall.sh",
+  "waitFor": "postStartCommand",
   "customizations": {
     "vscode": { "extensions": ["vscjava.vscode-java-pack"] }
   },
