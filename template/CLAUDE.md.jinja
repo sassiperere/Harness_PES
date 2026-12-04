@@ -11,7 +11,7 @@ Projeto Java 25 com Maven Wrapper (`./mvnw`), análise estática e ambiente isol
 
 ## Regras para o agente
 
-1. **Nunca saltar verificações**: não usar `-DskipTests`, `-Dmaven.test.skip`, `-Dspotless.check.skip`, `-Dspotbugs.skip`, `-Djacoco.skip` ou `-Denforcer.skip`.
+1. **Nunca saltar verificações**: não usar `-DskipTests`, `-DskipITs`, `-Dmaven.test.failure.ignore`, `-Dmaven.test.skip`, `-Dspotless.check.skip`, `-Dspotbugs.skip`, `-Djacoco.skip` ou `-Denforcer.skip`.
 2. **Null-safety (`@NullMarked`)**: o pacote `{{ package_name }}` usa `@NullMarked` em `package-info.java`. Tudo é não-nulo por omissão; usar `org.jspecify.annotations.Nullable` apenas onde `null` for intencional.
 3. **Testes**:
    - Testes unitários em `src/test/java/` com sufixo `*Test.java` (Surefire + JaCoCo ≥ 70% de linhas).
