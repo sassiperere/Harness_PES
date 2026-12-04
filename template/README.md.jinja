@@ -1,35 +1,70 @@
 # {{ project_name }}
 
-Projeto Java 25 com Maven.
+Projeto Java 25 com Maven e configuração pronta para trabalhar em segurança com o Claude Code.
 
-## Comandos
+## Início rápido
 
 ```bash
-./mvnw verify                          # compila, testes unitários e de integração
+./scripts/doctor.sh                            # verifica o ambiente (Java 25, wrapper, .claude/)
+./mvnw -B clean verify                         # compila, corre verificações estáticas, testes e cobertura
 java -jar target/{{ artifact_id }}-{{ version }}.jar Ana
 ```
 
-## Ambiente
+> Nota: usa `clean verify` para evitar que o JaCoCo acumule dados antigos em `target/jacoco.exec`.
 
-Abrir esta pasta no VS Code e escolher **Dev Containers: Reopen in Container**
-(precisa de Docker e da extensão Dev Containers).
+## Ambiente (Dev Container ou Docker CLI)
+
+### Opção A — VS Code Dev Container (recomendado)
+Abrir esta pasta no VS Code e escolher **Dev Containers: Reopen in Container** (requer Docker e a extensão Dev Containers).
+Ao arrancar (`postStartCommand`), o script `sudo /usr/local/bin/init-firewall.sh` ativa a firewall de saída (`iptables`), permitindo apenas DNS e HTTPS para:
+- `repo.maven.apache.org`
+- `api.anthropic.com`
+- `marketplace.visualstudio.com`
+
+### Opção B — Docker por linha de comandos (sem VS Code)
+```bash
+docker build -t {{ artifact_id }}-env .devcontainer
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/workspace" -w /workspace {{ artifact_id }}-env ./mvnw -B clean verify
+```
+*(Para testar também a firewall no container manual, adicionar `--cap-add=NET_ADMIN` e correr `sudo /usr/local/bin/init-firewall.sh` lá dentro.)*
+
+## Agente de desenvolvimento (Claude Code)
+
+Com uma conta ou chave API Anthropic configurada, abrir o projeto no Dev Container e correr:
+
+```bash
+claude
+```
+
+O projeto já inclui três camadas de controlo em `CLAUDE.md` e `.claude/`:
+- **Regras (`CLAUDE.md` + `.claude/settings.json`):** avalia `deny → ask → allow`; bloqueia leitura de `.env*`, `curl`, `wget`, `rm -rf`, `git push --force/-f` e `git reset --hard`.
+- **Hooks determinísticos (`.claude/hooks/`):**
+  - `SessionStart`: executa `./scripts/doctor.sh` ao iniciar a sessão.
+  - `PreToolUse` (`guard-bash.sh`): devolve `exit 2` para impedir `-DskipTests`, `-DskipITs`, `-D...skip`, `-Dmaven.test.failure.ignore`, `git push --force/-f/+branch/--force-with-lease` e `git reset --hard`.
+  - `PostToolUse` (`post-edit.sh`): executa `./mvnw -q spotless:apply` ao criar/editar ficheiros `.java`.
+- **Skills (`.claude/skills/`):** `verify-and-diagnose` e `add-java-feature`.
+
+### Testar hooks sem gastar créditos da API
+```bash
+./scripts/doctor.sh
+printf '{"tool_input":{"command":"./mvnw test -DskipTests"}}\n' | .claude/hooks/guard-bash.sh; echo "exit=$?"
+```
+*(O comando acima deve devolver mensagem de bloqueio e `exit=2`.)*
 
 ## Qualidade
 
-`./mvnw verify` falha se alguma destas verificações falhar.
+`./mvnw -B clean verify` falha se alguma destas verificações falhar:
 
 | Ferramenta | O que verifica |
 |---|---|
-| Enforcer | versões de Java e Maven, conflitos de dependências |
+| Enforcer | versões de Java (`>= 25`) e Maven (`>= 3.10.0`), convergência de dependências |
 | Spotless | formatação (`./mvnw spotless:apply` corrige) |
-| Error Prone | erros comuns, durante a compilação |
-| NullAway | possíveis `NullPointerException` em código `@NullMarked` |
-| SpotBugs | padrões de erro no bytecode |
-| JaCoCo | pelo menos 70% das linhas cobertas |
-
-Relatório de cobertura: `target/site/jacoco/index.html`.
+| Error Prone | erros comuns durante a compilação (`javac`) |
+| NullAway | segurança contra `null` em código `@NullMarked` |
+| SpotBugs | padrões de erro no bytecode (`.class`) |
+| JaCoCo | mínimo de 70% de linhas cobertas (`target/site/jacoco/index.html`) |
 
 ## Testes
 
-- `*Test.java`: unitários (Surefire).
-- `*IT.java`: integração, correm sobre o JAR (Failsafe).
+- `*Test.java`: unitários em memória (Surefire, contam para cobertura JaCoCo).
+- `*IT.java`: integração sobre o JAR empacotado (Failsafe).
